@@ -164,8 +164,15 @@ test('the user code and the app password never reach the logs', async (t) => {
   for (const method of ['log', 'info', 'warn', 'error', 'debug']) {
     t.mock.method(console, method, (...args) => lines.push(args.join(' ')));
   }
-  t.mock.method(process.stdout, 'write', (chunk) => lines.push(String(chunk)) || true);
-  t.mock.method(process.stderr, 'write', (chunk) => lines.push(String(chunk)) || true);
+  // Recorded, then passed on: the test runner reports the previous test on
+  // this stdout, and swallowing it would drop that result from the run.
+  for (const stream of [process.stdout, process.stderr]) {
+    const write = stream.write.bind(stream);
+    t.mock.method(stream, 'write', (chunk, ...rest) => {
+      lines.push(String(chunk));
+      return write(chunk, ...rest);
+    });
+  }
   const cloud = new FakeCloud({ userCode: '9999' });
   const client = createClient(cloud);
   await assert.rejects(client.connect(), (err) => {

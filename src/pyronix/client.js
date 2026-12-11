@@ -377,12 +377,15 @@ export class PyronixClient extends EventEmitter {
     );
   }
 
+  // Not unref'd: someone awaits each of these timers (a command confirmation,
+  // the connect, the silence watchdog behind `closed`). Unref'd, an awaited
+  // timeout would never fire when nothing else holds the event loop, leaving
+  // the promise pending forever. They are bounded and end() clears them all.
   startTimer(ms, callback) {
     const timer = setTimeout(() => {
       this.timers.delete(timer);
       callback();
     }, ms);
-    timer.unref?.();
     this.timers.add(timer);
     return timer;
   }
