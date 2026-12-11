@@ -1,41 +1,77 @@
 // -----------------------------------------------------------------------------
-// Scene actions (SDK v0.14+, Gladys 5.1+).
+// Scene actions (manifest `scene_actions`), registered by index.js with
+// `gladys.onSceneAction(key, ...)`. Fields arrive resolved; an `area` field is
+// the chosen device external_id (`"source": "devices"`).
 //
-// A scene action is an OPERATION a scene author places in a scene, with
-// parameters and a result: "identify this device", "take a snapshot", "clean
-// these rooms". Each one is declared in the manifest `scene_actions` field
-// (key, label, `fields` in the config_schema grammar, scalar `outputs`) and
-// handled here, keyed by that same `key`; index.js registers every entry with
-// `gladys.onSceneAction(key, ...)`.
+// A refusal by the panel (input open, user not allowed, no confirmation) is an
+// OUTCOME, returned in the outputs so the scene author can gate on it; only a
+// failure to reach the panel throws (the scene logs it and continues).
 //
-// Scene TRIGGERS are the other direction ("this happened"): they are fired by
-// the device that observes the event, see src/devices/motionSensor.js.
-//
-// The rules that matter:
-//   - `fields` arrive RESOLVED: scene variables substituted, defaults applied,
-//     validated by the core; a `"source": "devices"` field is the chosen
-//     device external_id;
-//   - resolve an object of the declared `outputs` (scalars only), readable by
-//     the following actions of the scene, or `undefined` for none. Keys not
-//     declared in the manifest are dropped by the core;
-//   - throwing fails THIS action only: the scene logs it and continues. A
-//     scene action is never a condition: return an output and let the scene
-//     author gate on it;
-//   - never fire a scene event as a consequence of a received action: a scene
-//     bound to that event would loop through the integration.
+// The scene TRIGGERS are fired by the service when the panel state changes
+// (src/service.js, fireSceneEvents).
 // -----------------------------------------------------------------------------
 
 import { createLogger } from '@gladysassistant/integration-sdk';
-import { signalDevice } from './devices/index.js';
+import { ERROR_CODES } from './pyronix/errors.js';
+import { INPUT_STATE, areaStatusKey, isArmed } from './pyronix/panelState.js';
 
 const logger = createLogger({ name: 'scenes' });
 
+// Errors that are an answer of the panel, not a failure to reach it.
+const OUTCOMES = new Set([
+  ERROR_CODES.SET_REFUSED,
+  ERROR_CODES.NOT_PERMITTED,
+  ERROR_CODES.TIMEOUT,
+  ERROR_CODES.UNKNOWN_AREA,
+]);
+
+function currentStatus(service, areaId) {
+  return areaStatusKey(service.state?.areas.get(areaId)?.status);
+}
+
 export const SCENE_ACTIONS = {
-  // The ack is awaited under the action's `timeout_seconds` (15 s in the
-  // manifest), counted from the moment the scene reaches the action.
-  async identify_device(gladys, { fields, config }) {
-    logger.info(`Scene action identify_device <- ${fields.device}`);
-    const signalled = await signalDevice(gladys, fields.device, config);
-    return { signalled };
+  async arm_area(service, fields) {
+    let areaId = null;
+    try {
+      areaId = service.areaIdOf(fields.area);
+      logger.info(`Scene action arm_area <- area ${areaId}`);
+      // An unticked `force` keeps the configuration's choice.
+      const result = await service.arm(areaId, { force: fields.force === true ? true : undefined });
+      return { armed: true, status: result.status, error: '' };
+    } catch (err) {
+      if (!OUTCOMES.has(err.code)) {
+        throw err;
+      }
+      logger.warn(`arm_area: ${err.message}`);
+      return { armed: false, status: currentStatus(service, areaId), error: err.code };
+    }
+  },
+
+  async disarm_area(service, fields) {
+    let areaId = null;
+    try {
+      areaId = service.areaIdOf(fields.area);
+      logger.info(`Scene action disarm_area <- area ${areaId}`);
+      const result = await service.disarm(areaId);
+      return { disarmed: true, status: result.status, error: '' };
+    } catch (err) {
+      if (!OUTCOMES.has(err.code)) {
+        throw err;
+      }
+      logger.warn(`disarm_area: ${err.message}`);
+      return { disarmed: false, status: currentStatus(service, areaId), error: err.code };
+    }
+  },
+
+  async refresh_panel(service) {
+    logger.info('Scene action refresh_panel');
+    const state = await service.refresh();
+    const areas = state.visibleAreas();
+    return {
+      armed_areas: areas.filter((area) => isArmed(area.status)).length,
+      open_inputs: [...state.inputs.values()].filter((input) => input.state === INPUT_STATE.OPEN)
+        .length,
+      faults: state.faults.length,
+    };
   },
 };

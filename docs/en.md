@@ -1,21 +1,92 @@
 # Pyronix
 
-Centrales Pyronix
+Arm, disarm and monitor a **Pyronix** intruder alarm panel (Euro 46, Enforcer) from Gladys. The integration talks to the panel through **Pyronix Cloud**, the same end-to-end encrypted relay the HomeControl 2.0 app uses: no extra hardware, no change on the panel.
+
+> Unofficial integration, not affiliated with Pyronix or Hikvision. It does not replace a monitored alarm: never make a safety-critical scene depend on it alone.
+
+## What you need
+
+- A panel that already works in the **HomeControl 2.0** app, connected to Pyronix Cloud (DIGI-WiFi, DIGI-LAN, GPRS module…) with an active **Pyronix Cloud subscription**.
+- The details the app asks for:
+  - the **System ID** (8 characters, shown as "Panel ID" in the app);
+  - the **app password**, set on the panel by your installer (it is not your keypad code);
+  - your **user code**, the code you type on the keypad. Gladys arms and disarms with the rights of this user.
+
+The panel has no local network interface: everything goes through the cloud, so an Internet connection is required.
 
 ## Installation
 
 1. In Gladys, open **Integrations**, then the external integrations store.
 2. Search for **Pyronix** and click **Install**.
-3. Wait for the container to start: the integration shows up in the list.
+3. Wait for the container to start: the integration appears in the list.
 
 ## Configuration
 
-Open the **Configuration** tab of the integration and fill in the requested fields. Each field is explained on the screen. Save: the integration connects and shows its status.
+Open the **Configuration** tab of the integration:
 
-## Usage
+| Field                | What to enter                                                                                                                              |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| System ID            | The 8-character Panel ID of the app.                                                                                                       |
+| App password         | The app password given by your installer.                                                                                                  |
+| User code            | Your keypad code (digits).                                                                                                                 |
+| Device name          | How Pyronix Cloud lists Gladys among the clients of the panel (default `Gladys`). If your installer must approve new devices, ask them to. |
+| Connection mode      | **On demand** (default) or **Persistent**, see below.                                                                                      |
+| Refresh interval (s) | On demand mode: seconds between two reads of the panel (60 to 3600, default 120).                                                          |
+| Always force arm     | Arm even when an input is open, omitting it, like the app does. Off by default: the panel then refuses to arm while a door is open.        |
 
-The devices found by the integration show up in Gladys. You can add them to your dashboards and use them in your scenes.
+Save, then click **Test the connection**: Gladys shows the panel name, its firmware and the number of areas, inputs and outputs found.
+
+### Connection modes
+
+The panel accepts **one remote session at a time**: while Gladys is connected, the HomeControl app cannot log in.
+
+- **On demand** (recommended): Gladys opens a short session at every refresh and every command, reads the panel and closes it. The app stays usable between two sessions; changes appear at the next refresh.
+- **Persistent**: Gladys keeps one session open and receives every change within a second (alarm, door opened…). The app cannot log in as long as it is open. Gladys reconnects by itself after a cut.
+
+Right after a session ends, Pyronix Cloud sometimes reports the panel as "not polling" for about 35 seconds: Gladys then retries the connection (never a command).
+
+## Devices
+
+Go to the **Devices** tab of the integration, then **Discover**, and add the devices you want:
+
+- **Panel**: a `Faults` text (mains failure, low battery…, or `None`).
+- **One device per area** the user code may arm or disarm (on a level-set panel, the levels):
+  - `Armed`: a switch. On arms the area, off disarms it. Gladys waits for the panel to confirm: if an input is open, the panel refuses and the switch goes back to its real state;
+  - `Status`: `Disarmed`, `Arming` (exit delay), `Armed`, `Alarm`, `Not ready`, `Cannot arm`, `Arming cancelled`.
+- **One device per input** (zone): an opening, motion or smoke sensor, guessed from the type and name given by the installer, and a `Fault` sensor (input in trouble).
+- **One device per output** the installer allowed to switch remotely ("automated controls"): an on/off switch.
+
+## Scenes and dashboards
+
+**Triggers** (in a scene, "Pyronix" triggers):
+
+- **Pyronix alarm triggered**: an area went into alarm. Filter: the area. Variables: area name and letter.
+- **Pyronix area status changed**: an area was armed, disarmed, went into alarm or became not ready. Filters: the area, the new status. Variables: new and previous status, area name, the user who armed or disarmed. A change ordered from Gladys does not fire it (a scene reacting to its own action would loop); the `Armed` device state still changes.
+- **Pyronix panel fault**: the panel reports a new fault. Variables: the fault, the number of faults.
+- **Pyronix panel unreachable**: Gladys could reach the panel and no longer can. Filter and variable: the reason (panel offline, busy, access denied, subscription expired, wrong app password, wrong user code, communication error).
+
+**Actions**:
+
+- **Arm a Pyronix area** (area, force or not): outputs `armed` (true/false), `status` and `error` (refusal reason, e.g. `set_refused` when an input is open). A refusal does not stop the scene: test `armed` in a condition.
+- **Disarm a Pyronix area** (area): outputs `disarmed`, `status`, `error`.
+- **Refresh the Pyronix panel**: reads the panel now; outputs `armed_areas`, `open_inputs`, `faults`.
+
+**Widget** "Pyronix alarm": armed areas, open inputs and faults, the state of each area, the cloud connection, and a **Refresh** button. It has no arm or disarm button on purpose (a dashboard may hang on a wall): use the area devices, whose access follows the Gladys permissions.
+
+## Safety and limits
+
+- A command that the panel does not confirm within 25 seconds is reported as failed, but it may still have been applied: check the panel before trying again. Gladys never repeats a command by itself.
+- Anyone who can control the area devices in Gladys can arm and disarm the alarm with your user code: give that access only to trusted users.
+- The app password and the user code are stored in the Gladys configuration and never written to the logs. Pyronix Cloud receives the app password, exactly like with the official app.
+- Verified against a simulated panel. The protocol comes from the Home Assistant integrations [Pyronix Cloud](https://github.com/fregster/ha-pyronix-integration) and [Pyronix HomeControl](https://github.com/Herbertmt978/HA-Pyronix), tested on real Euro 46 panels. Reports from other panels are welcome.
+
+## Troubleshooting
+
+- **The panel is not connected to Pyronix Cloud**: check the panel's connection in the app. Right after closing the app, wait a minute.
+- **The panel is busy**: close the HomeControl app (or switch Gladys to on demand mode) and try again.
+- **Access refused**: the device may need approval in the Pyronix Cloud portal or by your installer.
+- **Wrong app password / user code**: retype them; the app password is not the keypad code.
 
 ## Help
 
-A question or a problem? Ask on the [Gladys community forum](https://community.gladysassistant.com) or open an issue on the [GitHub repository](https://github.com/prohand/gladys-pyronix/issues).
+A question or a problem? Ask on the [Gladys community forum](https://community.gladysassistant.com) or open an issue on the [GitHub repository](https://github.com/prohand/gladys-pyronix/issues) (never paste your codes or passwords).

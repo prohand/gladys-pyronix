@@ -2,7 +2,7 @@
   "name": "gladys-pyronix",
   "version": "1.0.0",
   "private": true,
-  "description": "Official starter template to build an external integration for Gladys Assistant with the JavaScript SDK.",
+  "description": "Pyronix alarm panels (Euro 46, Enforcer) in Gladys Assistant, through Pyronix Cloud.",
   "type": "module",
   "main": "index.js",
   "scripts": {
