@@ -1,21 +1,92 @@
 # Pyronix
 
-Integración de Pyronix para Gladys Assistant.
+Arme, desarme y supervise una central de alarma de intrusión **Pyronix** (Euro 46, Enforcer) desde Gladys. La integración se comunica con la central a través de **Pyronix Cloud**, el mismo relé cifrado de extremo a extremo que usa la aplicación HomeControl 2.0: sin hardware adicional ni cambios en la central.
+
+> Integración no oficial, sin relación con Pyronix ni Hikvision. No sustituye a una central receptora de alarmas: nunca haga depender solo de ella una escena crítica para la seguridad.
+
+## Requisitos
+
+- Una central que ya funcione en la aplicación **HomeControl 2.0**, conectada a Pyronix Cloud (módulo DIGI-WiFi, DIGI-LAN, GPRS…) con una **suscripción Pyronix Cloud** activa.
+- Los datos que pide la aplicación:
+  - el **ID del sistema** (8 caracteres, «Panel ID» en la aplicación);
+  - la **contraseña de la aplicación**, definida en la central por su instalador (no es su código de teclado);
+  - su **código de usuario**, el que teclea en el teclado. Gladys arma y desarma con los derechos de este usuario.
+
+La central no tiene interfaz de red local: todo pasa por la nube, por lo que se necesita conexión a Internet.
 
 ## Instalación
 
 1. En Gladys, abra **Integraciones** y luego la tienda de integraciones externas.
 2. Busque **Pyronix** y haga clic en **Instalar**.
-3. Espere a que el contenedor arranque: la integración aparece en la lista.
+3. Espere a que arranque el contenedor: la integración aparece en la lista.
 
 ## Configuración
 
-Abra la pestaña **Configuración** de la integración y rellene los campos solicitados. Cada campo se explica directamente en la pantalla. Guarde: la integración se conecta y muestra su estado.
+Abra la pestaña **Configuración** de la integración:
 
-## Uso
+| Campo                          | Qué introducir                                                                                                                                                        |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ID del sistema                 | El Panel ID de 8 caracteres de la aplicación.                                                                                                                         |
+| Contraseña de la aplicación    | La contraseña de aplicación que le dio su instalador.                                                                                                                 |
+| Código de usuario              | Su código de teclado (dígitos).                                                                                                                                       |
+| Nombre del dispositivo         | El nombre con el que Pyronix Cloud muestra Gladys entre los clientes de la central (`Gladys` por defecto). Si su instalador aprueba los nuevos dispositivos, avísele. |
+| Modo de conexión               | **Bajo demanda** (por defecto) o **Permanente**, ver más abajo.                                                                                                       |
+| Intervalo de actualización (s) | Modo bajo demanda: segundos entre dos lecturas de la central (60 a 3600, 120 por defecto).                                                                            |
+| Forzar siempre el armado       | Armar aunque haya una entrada abierta, anulándola, como hace la aplicación. Desactivado por defecto: la central se niega a armar con una puerta abierta.              |
 
-Los dispositivos encontrados por la integración aparecen en Gladys. Puede añadirlos a sus paneles y usarlos en sus escenas.
+Guarde y haga clic en **Probar la conexión**: Gladys muestra el nombre de la central, su firmware y el número de zonas, entradas y salidas encontradas.
+
+### Modos de conexión
+
+La central **solo acepta una sesión remota a la vez**: mientras Gladys está conectado, la aplicación HomeControl no puede conectarse.
+
+- **Bajo demanda** (recomendado): Gladys abre una sesión corta en cada actualización y en cada orden, lee la central y la cierra. La aplicación sigue disponible entre dos sesiones; los cambios aparecen en la siguiente actualización.
+- **Permanente**: Gladys mantiene una sesión abierta y recibe cada cambio en menos de un segundo (alarma, puerta abierta…). La aplicación no puede conectarse mientras siga abierta. Gladys se reconecta solo tras un corte.
+
+Justo después de cerrar una sesión, Pyronix Cloud a veces indica la central «sin conexión» durante unos 35 segundos: Gladys reintenta entonces la conexión (nunca una orden).
+
+## Dispositivos
+
+Vaya a la pestaña **Dispositivos** de la integración, luego **Descubrir**, y añada los dispositivos que quiera:
+
+- **Central**: un texto `Faults` (corte de red, batería baja… o `None`).
+- **Un dispositivo por zona** que el código de usuario puede armar o desarmar (en una central por niveles, los niveles):
+  - `Armed`: un interruptor. Encendido arma la zona, apagado la desarma. Gladys espera la confirmación de la central: si hay una entrada abierta, la central se niega y el interruptor vuelve a su estado real;
+  - `Status`: `Disarmed` (desarmada), `Arming` (tiempo de salida), `Armed` (armada), `Alarm` (alarma), `Not ready` (no lista), `Cannot arm` (no armable), `Arming cancelled` (armado cancelado).
+- **Un dispositivo por entrada** (zona de detección): un sensor de apertura, movimiento o humo, deducido del tipo y del nombre dados por el instalador, y un sensor `Fault` (entrada con fallo).
+- **Un dispositivo por salida** que el instalador permite controlar a distancia («controles automatizados»): un interruptor encendido/apagado.
+
+## Escenas y paneles
+
+**Disparadores** (en una escena, disparadores «Pyronix»):
+
+- **Alarma Pyronix disparada**: una zona ha entrado en alarma. Filtro: la zona. Variables: nombre y letra de la zona.
+- **Estado de una zona Pyronix cambiado**: una zona se armó, desarmó, entró en alarma o dejó de estar lista. Filtros: la zona, el nuevo estado. Variables: estado nuevo y anterior, nombre de la zona, usuario que armó o desarmó. Un cambio ordenado desde Gladys no lo dispara (una escena que reaccionara a su propia acción entraría en bucle); el estado del dispositivo `Armed` cambia igualmente.
+- **Fallo de la central Pyronix**: la central indica un nuevo fallo. Variables: el fallo, el número de fallos.
+- **Central Pyronix inaccesible**: Gladys podía acceder a la central y ya no puede. Filtro y variable: el motivo (central sin conexión, ocupada, acceso denegado, suscripción caducada, contraseña de aplicación incorrecta, código de usuario incorrecto, error de comunicación).
+
+**Acciones**:
+
+- **Armar una zona Pyronix** (zona, forzado o no): salidas `armed` (verdadero/falso), `status` y `error` (motivo del rechazo, p. ej. `set_refused` si hay una entrada abierta). Un rechazo no detiene la escena: compruebe `armed` en una condición.
+- **Desarmar una zona Pyronix** (zona): salidas `disarmed`, `status`, `error`.
+- **Actualizar la central Pyronix**: lee la central ahora; salidas `armed_areas`, `open_inputs`, `faults`.
+
+**Widget** «Alarma Pyronix»: zonas armadas, entradas abiertas y fallos, el estado de cada zona, la conexión a la nube y un botón **Actualizar**. A propósito no tiene botón de armado (un panel puede estar colgado en la pared): use los dispositivos de zona, cuyo acceso sigue los permisos de Gladys.
+
+## Seguridad y límites
+
+- Una orden que la central no confirma en 25 segundos se indica como fallida, pero puede haberse aplicado: compruebe la central antes de volver a intentarlo. Gladys nunca repite una orden por sí solo.
+- Quien pueda controlar los dispositivos de zona en Gladys puede armar y desarmar la alarma con su código de usuario: dé ese acceso solo a usuarios de confianza.
+- La contraseña de la aplicación y el código de usuario se guardan en la configuración de Gladys y nunca se escriben en los registros. Pyronix Cloud recibe la contraseña de la aplicación, exactamente igual que con la aplicación oficial.
+- Verificada con una central simulada. El protocolo procede de las integraciones de Home Assistant [Pyronix Cloud](https://github.com/fregster/ha-pyronix-integration) y [Pyronix HomeControl](https://github.com/Herbertmt978/HA-Pyronix), probadas con centrales Euro 46 reales. Se agradecen los comentarios sobre otras centrales.
+
+## Solución de problemas
+
+- **La central no está conectada a Pyronix Cloud**: compruebe la conexión de la central en la aplicación. Justo después de cerrar la aplicación, espere un minuto.
+- **La central está ocupada**: cierre la aplicación HomeControl (o pase Gladys al modo bajo demanda) y vuelva a intentarlo.
+- **Acceso denegado**: puede que el dispositivo deba autorizarse en el portal Pyronix Cloud o por su instalador.
+- **Contraseña de aplicación / código de usuario incorrectos**: vuelva a introducirlos; la contraseña de aplicación no es el código de teclado.
 
 ## Ayuda
 
-¿Una pregunta o un problema? Pregunte en el [foro de la comunidad Gladys](https://community.gladysassistant.com) o abra un issue en el [repositorio de GitHub](https://github.com/prohand/gladys-pyronix/issues).
+¿Una pregunta o un problema? Pregunte en el [foro de la comunidad Gladys](https://community.gladysassistant.com) o abra una issue en el [repositorio de GitHub](https://github.com/prohand/gladys-pyronix/issues) (nunca pegue sus códigos ni contraseñas).

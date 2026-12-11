@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="534" viewBox="0 0 800 534">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1f2328"/>
+      <stop offset="1" stop-color="#2d3238"/>
+    </linearGradient>
+    <linearGradient id="shield" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e3262f"/>
+      <stop offset="1" stop-color="#a8161d"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="534" fill="url(#bg)"/>
+  <!-- Red accent band -->
+  <rect x="0" y="494" width="800" height="40" fill="#c8102e"/>
+
+  <g transform="translate(-40 0)">
+  <!-- Cloud behind the shield: the panel is reached through the cloud -->
+  <path d="M70 178 a50 50 0 0 1 94 -24 a66 66 0 0 1 124 20 a44 44 0 0 1 -6 88 h-200 a42 42 0 0 1 -12 -84 z"
+        fill="#3a4047"/>
+
+  <!-- Shield -->
+  <path d="M232 112 L332 150 V250 C332 318 290 362 232 390 C174 362 132 318 132 250 V150 Z"
+        fill="url(#shield)" stroke="#ffffff" stroke-width="6" stroke-linejoin="round"/>
+
+  <!-- Keypad on the shield -->
+  <g fill="#ffffff">
+    <rect x="186" y="176" width="92" height="26" rx="6" fill="#1f2328"/>
+    <circle cx="200" cy="189" r="5" fill="#46c46e"/>
+    <rect x="212" y="185" width="54" height="8" rx="4" fill="#5b636b"/>
+    <rect x="186" y="214" width="24" height="20" rx="5"/>
+    <rect x="220" y="214" width="24" height="20" rx="5"/>
+    <rect x="254" y="214" width="24" height="20" rx="5"/>
+    <rect x="186" y="244" width="24" height="20" rx="5"/>
+    <rect x="220" y="244" width="24" height="20" rx="5"/>
+    <rect x="254" y="244" width="24" height="20" rx="5"/>
+    <rect x="186" y="274" width="24" height="20" rx="5"/>
+    <rect x="220" y="274" width="24" height="20" rx="5"/>
+    <rect x="254" y="274" width="24" height="20" rx="5"/>
+    <rect x="220" y="304" width="24" height="20" rx="5"/>
+  </g>
+  </g>
+
+  <!-- Name and tagline -->
+  <text x="346" y="262" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="88"
+        font-weight="bold" fill="#ffffff" letter-spacing="2">Pyronix</text>
+  <rect x="350" y="290" width="120" height="6" rx="3" fill="#e3262f"/>
+  <text x="350" y="336" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="26"
+        fill="#c9d1d9">Alarm panels · Pyronix Cloud</text>
+  <text x="350" y="372" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="22"
+        fill="#8b949e">Arm · Disarm · Monitor</text>
+
+  <text x="400" y="521" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif"
+        font-size="20" fill="#ffffff">Gladys Assistant integration</text>
+</svg>
