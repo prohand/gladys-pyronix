@@ -3,177 +3,674 @@
   "type": "device",
   "name": "Pyronix",
   "description": {
-    "en": "Centrales Pyronix",
-    "fr": "Intégration Pyronix pour Gladys Assistant.",
-    "de": "Pyronix-Integration für Gladys Assistant.",
-    "es": "Integración de Pyronix para Gladys Assistant."
+    "en": "Arm, disarm and monitor your Pyronix alarm panel through Pyronix Cloud.",
+    "fr": "Armez, désarmez et surveillez votre centrale d'alarme Pyronix via Pyronix Cloud.",
+    "de": "Pyronix-Alarmzentrale über Pyronix Cloud scharf-/unscharfschalten und überwachen.",
+    "es": "Arme, desarme y supervise su central de alarma Pyronix a través de Pyronix Cloud."
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/prohand/gladys-pyronix:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/prohand/gladys-pyronix/main/cover.png",
   "categories": ["security"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Before you start",
+        "fr": "Avant de commencer",
+        "de": "Bevor Sie beginnen",
+        "es": "Antes de empezar"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Your panel must already work in the HomeControl 2.0 app, with an active Pyronix Cloud subscription. Enter the same details as in the app: the System ID, the app password set by your installer and your keypad user code. The panel accepts one remote session at a time: while Gladys talks to it, the app waits.",
+        "fr": "Votre centrale doit déjà fonctionner dans l'application HomeControl 2.0, avec un abonnement Pyronix Cloud actif. Saisissez les mêmes informations que dans l'application : l'identifiant système, le mot de passe de l'application fourni par votre installateur et votre code utilisateur du clavier. La centrale n'accepte qu'une session à distance à la fois : pendant que Gladys lui parle, l'application attend.",
+        "de": "Ihre Zentrale muss bereits in der App HomeControl 2.0 funktionieren, mit einem aktiven Pyronix-Cloud-Abonnement. Geben Sie dieselben Daten wie in der App ein: die System-ID, das vom Errichter festgelegte App-Passwort und Ihren Benutzercode der Bedieneinheit. Die Zentrale akzeptiert jeweils nur eine Fernsitzung: Solange Gladys mit ihr spricht, wartet die App.",
+        "es": "Su central debe funcionar ya en la aplicación HomeControl 2.0, con una suscripción Pyronix Cloud activa. Introduzca los mismos datos que en la aplicación: el ID del sistema, la contraseña de la aplicación definida por su instalador y su código de usuario del teclado. La central solo acepta una sesión remota a la vez: mientras Gladys habla con ella, la aplicación espera."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://github.com/prohand/gladys-pyronix/blob/main/docs/en.md",
+          "label": {
+            "en": "Setup guide",
+            "fr": "Guide de configuration",
+            "de": "Einrichtungsanleitung",
+            "es": "Guía de configuración"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "panel_id",
+      "type": "string",
+      "label": {
+        "en": "System ID",
+        "fr": "Identifiant système",
+        "de": "System-ID",
+        "es": "ID del sistema"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "The 8-character Panel ID shown in the HomeControl app.",
+        "fr": "L'identifiant de 8 caractères (« Panel ID ») affiché dans l'application HomeControl.",
+        "de": "Die 8-stellige Panel-ID, die in der HomeControl-App angezeigt wird.",
+        "es": "El Panel ID de 8 caracteres que muestra la aplicación HomeControl."
+      },
+      "placeholder": {
+        "en": "e.g. AB12CD34",
+        "fr": "ex. AB12CD34",
+        "de": "z. B. AB12CD34",
+        "es": "p. ej. AB12CD34"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "app_password",
+      "type": "secret",
+      "label": {
+        "en": "App password",
+        "fr": "Mot de passe de l'application",
+        "de": "App-Passwort",
+        "es": "Contraseña de la aplicación"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "description": {
+        "en": "Set on the panel by your installer. It is not your keypad code.",
+        "fr": "Défini sur la centrale par votre installateur. Ce n'est pas votre code clavier.",
+        "de": "Vom Errichter an der Zentrale festgelegt. Nicht Ihr Bedienteil-Code.",
+        "es": "Definida en la central por su instalador. No es su código de teclado."
+      },
+      "required": true
     },
     {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "key": "user_code",
+      "type": "secret",
+      "label": {
+        "en": "User code",
+        "fr": "Code utilisateur",
+        "de": "Benutzercode",
+        "es": "Código de usuario"
+      },
+      "description": {
+        "en": "Your keypad code (digits). Gladys arms and disarms with the rights of this user.",
+        "fr": "Votre code clavier (chiffres). Gladys arme et désarme avec les droits de cet utilisateur.",
+        "de": "Ihr Bedienteil-Code (Ziffern). Gladys schaltet mit den Rechten dieses Benutzers.",
+        "es": "Su código de teclado (dígitos). Gladys arma y desarma con los derechos de este usuario."
+      },
+      "required": true
+    },
+    {
+      "key": "device_name",
+      "type": "string",
+      "label": {
+        "en": "Device name",
+        "fr": "Nom de l'appareil",
+        "de": "Gerätename",
+        "es": "Nombre del dispositivo"
+      },
+      "description": {
+        "en": "How Pyronix Cloud lists Gladys among the clients of the panel.",
+        "fr": "Le nom sous lequel Pyronix Cloud liste Gladys parmi les clients de la centrale.",
+        "de": "Der Name, unter dem Pyronix Cloud Gladys bei den Clients der Zentrale führt.",
+        "es": "El nombre con el que Pyronix Cloud muestra Gladys entre los clientes de la central."
+      },
       "required": false,
-      "default": "celsius",
+      "default": "Gladys"
+    },
+    {
+      "key": "connection_mode",
+      "type": "select",
+      "label": {
+        "en": "Connection mode",
+        "fr": "Mode de connexion",
+        "de": "Verbindungsmodus",
+        "es": "Modo de conexión"
+      },
+      "description": {
+        "en": "On demand: a short session at each refresh and command, the app stays usable. Persistent: instant updates, but the HomeControl app cannot log in meanwhile.",
+        "fr": "À la demande : une courte session à chaque rafraîchissement et commande, l'application reste utilisable. Permanente : mises à jour instantanées, mais l'application HomeControl ne peut plus se connecter.",
+        "de": "Bei Bedarf: kurze Sitzung bei jeder Aktualisierung und jedem Befehl, die App bleibt nutzbar. Dauerhaft: sofortige Updates, aber die HomeControl-App kann sich solange nicht anmelden.",
+        "es": "Bajo demanda: una sesión corta en cada actualización y orden, la aplicación sigue disponible. Permanente: actualizaciones instantáneas, pero la aplicación HomeControl no puede conectarse mientras tanto."
+      },
+      "required": false,
+      "default": "on_demand",
       "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
+        {
+          "value": "on_demand",
+          "label": {
+            "en": "On demand",
+            "fr": "À la demande",
+            "de": "Bei Bedarf",
+            "es": "Bajo demanda"
+          }
+        },
+        {
+          "value": "persistent",
+          "label": { "en": "Persistent", "fr": "Permanente", "de": "Dauerhaft", "es": "Permanente" }
+        }
       ]
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "On demand mode: seconds between two reads of the panel.",
+        "fr": "Mode à la demande : secondes entre deux lectures de la centrale.",
+        "de": "Modus „Bei Bedarf“: Sekunden zwischen zwei Abfragen der Zentrale.",
+        "es": "Modo bajo demanda: segundos entre dos lecturas de la central."
       },
       "required": false,
-      "default": 300,
+      "default": 120,
       "min": 60,
       "max": 3600
+    },
+    {
+      "key": "force_arm",
+      "type": "boolean",
+      "label": {
+        "en": "Always force arm",
+        "fr": "Toujours forcer l'armement",
+        "de": "Immer Zwangsscharfschaltung",
+        "es": "Forzar siempre el armado"
+      },
+      "description": {
+        "en": "Arm even when an input is open, omitting it, like the HomeControl app does. Off: the panel refuses to arm.",
+        "fr": "Armer même si une entrée est ouverte, en l'isolant, comme le fait l'application HomeControl. Désactivé : la centrale refuse d'armer.",
+        "de": "Auch bei offenem Eingang scharfschalten und ihn überbrücken, wie die HomeControl-App. Aus: die Zentrale verweigert.",
+        "es": "Armar aunque haya una entrada abierta, anulándola, como hace la aplicación HomeControl. Desactivado: la central se niega."
+      },
+      "required": false,
+      "default": false
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
+      "timeout_seconds": 90
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "alarm_triggered",
+      "label": {
+        "en": "Pyronix alarm triggered",
+        "fr": "Alarme Pyronix déclenchée",
+        "de": "Pyronix-Alarm ausgelöst",
+        "es": "Alarma Pyronix disparada"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "An area of the panel went into alarm.",
+        "fr": "Un secteur de la centrale est passé en alarme.",
+        "de": "Ein Bereich der Zentrale ist in Alarm gegangen.",
+        "es": "Una zona de la central ha entrado en alarma."
       },
       "fields": [
         {
-          "key": "device",
+          "key": "area",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": { "en": "Area", "fr": "Secteur", "de": "Bereich", "es": "Zona" }
+        }
+      ],
+      "variables": [
+        {
+          "key": "area_name",
+          "type": "string",
+          "label": {
+            "en": "Area name",
+            "fr": "Nom du secteur",
+            "de": "Bereichsname",
+            "es": "Nombre de la zona"
+          }
         },
         {
-          "key": "target",
+          "key": "area_letter",
+          "type": "string",
+          "label": {
+            "en": "Area letter",
+            "fr": "Lettre du secteur",
+            "de": "Bereichsbuchstabe",
+            "es": "Letra de la zona"
+          }
+        }
+      ]
+    },
+    {
+      "key": "area_status_changed",
+      "label": {
+        "en": "Pyronix area status changed",
+        "fr": "État d'un secteur Pyronix modifié",
+        "de": "Status eines Pyronix-Bereichs geändert",
+        "es": "Estado de una zona Pyronix cambiado"
+      },
+      "description": {
+        "en": "An area was armed, disarmed, went into alarm or became not ready. Changes ordered from Gladys do not fire it.",
+        "fr": "Un secteur a été armé, désarmé, est passé en alarme ou n'est plus prêt. Les changements commandés depuis Gladys ne le déclenchent pas.",
+        "de": "Ein Bereich wurde scharf-/unscharfgeschaltet, ging in Alarm oder ist nicht bereit. Von Gladys befohlene Änderungen lösen ihn nicht aus.",
+        "es": "Una zona se armó, desarmó, entró en alarma o dejó de estar lista. Los cambios ordenados desde Gladys no lo disparan."
+      },
+      "fields": [
+        {
+          "key": "area",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "Area", "fr": "Secteur", "de": "Bereich", "es": "Zona" }
+        },
+        {
+          "key": "status",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "New status",
+            "fr": "Nouvel état",
+            "de": "Neuer Status",
+            "es": "Nuevo estado"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "unset",
+              "label": { "en": "Disarmed", "fr": "Désarmé", "de": "Unscharf", "es": "Desarmado" }
+            },
+            {
+              "value": "set",
+              "label": { "en": "Armed", "fr": "Armé", "de": "Scharf", "es": "Armado" }
+            },
+            {
+              "value": "setting",
+              "label": { "en": "Arming", "fr": "Armement", "de": "Wird scharf", "es": "Armando" }
+            },
+            {
+              "value": "alarmed",
+              "label": { "en": "Alarm", "fr": "Alarme", "de": "Alarm", "es": "Alarma" }
+            },
+            {
+              "value": "not_ready",
+              "label": {
+                "en": "Not ready",
+                "fr": "Pas prêt",
+                "de": "Nicht bereit",
+                "es": "No lista"
+              }
+            },
+            {
+              "value": "cannot_set",
+              "label": {
+                "en": "Cannot arm",
+                "fr": "Armement impossible",
+                "de": "Nicht scharfschaltbar",
+                "es": "No armable"
+              }
+            },
+            {
+              "value": "set_cancelled",
+              "label": {
+                "en": "Arming cancelled",
+                "fr": "Armement annulé",
+                "de": "Scharfschaltung abgebrochen",
+                "es": "Armado cancelado"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "status",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "New status",
+            "fr": "Nouvel état",
+            "de": "Neuer Status",
+            "es": "Nuevo estado"
+          }
+        },
+        {
+          "key": "previous_status",
+          "type": "string",
+          "label": {
+            "en": "Previous status",
+            "fr": "État précédent",
+            "de": "Vorheriger Status",
+            "es": "Estado anterior"
+          }
+        },
+        {
+          "key": "area_name",
+          "type": "string",
+          "label": {
+            "en": "Area name",
+            "fr": "Nom du secteur",
+            "de": "Bereichsname",
+            "es": "Nombre de la zona"
+          }
+        },
+        {
+          "key": "user",
+          "type": "string",
+          "label": {
+            "en": "User who armed or disarmed",
+            "fr": "Utilisateur ayant armé ou désarmé",
+            "de": "Benutzer der Schaltung",
+            "es": "Usuario que armó o desarmó"
+          }
+        }
+      ]
+    },
+    {
+      "key": "panel_fault",
+      "label": {
+        "en": "Pyronix panel fault",
+        "fr": "Défaut de la centrale Pyronix",
+        "de": "Störung der Pyronix-Zentrale",
+        "es": "Fallo de la central Pyronix"
+      },
+      "description": {
+        "en": "The panel reports a new fault (mains failure, low battery, tamper...).",
+        "fr": "La centrale signale un nouveau défaut (coupure secteur, batterie faible, autoprotection...).",
+        "de": "Die Zentrale meldet eine neue Störung (Netzausfall, Akku schwach, Sabotage...).",
+        "es": "La central indica un nuevo fallo (corte de red, batería baja, sabotaje...)."
+      },
+      "variables": [
+        {
+          "key": "fault",
+          "type": "string",
+          "label": { "en": "Fault", "fr": "Défaut", "de": "Störung", "es": "Fallo" }
+        },
+        {
+          "key": "fault_count",
+          "type": "number",
+          "label": {
+            "en": "Number of faults",
+            "fr": "Nombre de défauts",
+            "de": "Anzahl der Störungen",
+            "es": "Número de fallos"
+          }
+        }
+      ]
+    },
+    {
+      "key": "connection_lost",
+      "label": {
+        "en": "Pyronix panel unreachable",
+        "fr": "Centrale Pyronix injoignable",
+        "de": "Pyronix-Zentrale nicht erreichbar",
+        "es": "Central Pyronix inaccesible"
+      },
+      "description": {
+        "en": "Gladys could reach the panel and no longer can.",
+        "fr": "Gladys joignait la centrale et n'y parvient plus.",
+        "de": "Gladys konnte die Zentrale erreichen und kann es nicht mehr.",
+        "es": "Gladys podía acceder a la central y ya no puede."
+      },
+      "fields": [
+        {
+          "key": "reason",
+          "type": "multi_select",
+          "label": { "en": "Reason", "fr": "Raison", "de": "Grund", "es": "Motivo" },
+          "options": [
+            {
+              "value": "panel_offline",
+              "label": {
+                "en": "Panel offline",
+                "fr": "Centrale hors ligne",
+                "de": "Zentrale offline",
+                "es": "Central sin conexión"
+              }
+            },
+            {
+              "value": "panel_busy",
+              "label": {
+                "en": "Panel busy",
+                "fr": "Centrale occupée",
+                "de": "Zentrale belegt",
+                "es": "Central ocupada"
+              }
+            },
+            {
+              "value": "access_denied",
+              "label": {
+                "en": "Access denied",
+                "fr": "Accès refusé",
+                "de": "Zugriff verweigert",
+                "es": "Acceso denegado"
+              }
+            },
+            {
+              "value": "subscription_expired",
+              "label": {
+                "en": "Subscription expired",
+                "fr": "Abonnement expiré",
+                "de": "Abonnement abgelaufen",
+                "es": "Suscripción caducada"
+              }
+            },
+            {
+              "value": "wrong_app_password",
+              "label": {
+                "en": "Wrong app password",
+                "fr": "Mauvais mot de passe d'application",
+                "de": "Falsches App-Passwort",
+                "es": "Contraseña de aplicación incorrecta"
+              }
+            },
+            {
+              "value": "wrong_user_code",
+              "label": {
+                "en": "Wrong user code",
+                "fr": "Mauvais code utilisateur",
+                "de": "Falscher Benutzercode",
+                "es": "Código de usuario incorrecto"
+              }
+            },
+            {
+              "value": "communication",
+              "label": {
+                "en": "Communication error",
+                "fr": "Erreur de communication",
+                "de": "Kommunikationsfehler",
+                "es": "Error de comunicación"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "reason",
+          "type": "string",
+          "label": { "en": "Reason", "fr": "Raison", "de": "Grund", "es": "Motivo" }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "arm_area",
+      "label": {
+        "en": "Arm a Pyronix area",
+        "fr": "Armer un secteur Pyronix",
+        "de": "Pyronix-Bereich scharfschalten",
+        "es": "Armar una zona Pyronix"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Arm the area and wait for the panel to confirm.",
+        "fr": "Arme le secteur et attend la confirmation de la centrale.",
+        "de": "Schaltet den Bereich scharf und wartet auf die Bestätigung der Zentrale.",
+        "es": "Arma la zona y espera la confirmación de la central."
+      },
+      "timeout_seconds": 120,
       "fields": [
         {
-          "key": "device",
+          "key": "area",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": { "en": "Area", "fr": "Secteur", "de": "Bereich", "es": "Zona" },
+          "required": true
+        },
+        {
+          "key": "force",
+          "type": "boolean",
+          "label": {
+            "en": "Force (omit open inputs)",
+            "fr": "Forcer (isoler les entrées ouvertes)",
+            "de": "Erzwingen (offene Eingänge überbrücken)",
+            "es": "Forzar (anular entradas abiertas)"
+          },
+          "default": false
+        }
+      ],
+      "outputs": [
+        {
+          "key": "armed",
+          "type": "boolean",
+          "label": { "en": "Armed", "fr": "Armé", "de": "Scharf", "es": "Armado" }
+        },
+        {
+          "key": "status",
+          "type": "string",
+          "label": {
+            "en": "Area status",
+            "fr": "État du secteur",
+            "de": "Bereichsstatus",
+            "es": "Estado de la zona"
+          }
+        },
+        {
+          "key": "error",
+          "type": "string",
+          "label": {
+            "en": "Refusal reason",
+            "fr": "Motif du refus",
+            "de": "Ablehnungsgrund",
+            "es": "Motivo del rechazo"
+          }
+        }
+      ]
+    },
+    {
+      "key": "disarm_area",
+      "label": {
+        "en": "Disarm a Pyronix area",
+        "fr": "Désarmer un secteur Pyronix",
+        "de": "Pyronix-Bereich unscharfschalten",
+        "es": "Desarmar una zona Pyronix"
+      },
+      "description": {
+        "en": "Disarm the area and wait for the panel to confirm.",
+        "fr": "Désarme le secteur et attend la confirmation de la centrale.",
+        "de": "Schaltet den Bereich unscharf und wartet auf die Bestätigung der Zentrale.",
+        "es": "Desarma la zona y espera la confirmación de la central."
+      },
+      "timeout_seconds": 120,
+      "fields": [
+        {
+          "key": "area",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "Area", "fr": "Secteur", "de": "Bereich", "es": "Zona" },
           "required": true
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "disarmed",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": { "en": "Disarmed", "fr": "Désarmé", "de": "Unscharf", "es": "Desarmado" }
+        },
+        {
+          "key": "status",
+          "type": "string",
+          "label": {
+            "en": "Area status",
+            "fr": "État du secteur",
+            "de": "Bereichsstatus",
+            "es": "Estado de la zona"
+          }
+        },
+        {
+          "key": "error",
+          "type": "string",
+          "label": {
+            "en": "Refusal reason",
+            "fr": "Motif du refus",
+            "de": "Ablehnungsgrund",
+            "es": "Motivo del rechazo"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh_panel",
+      "label": {
+        "en": "Refresh the Pyronix panel",
+        "fr": "Actualiser la centrale Pyronix",
+        "de": "Pyronix-Zentrale aktualisieren",
+        "es": "Actualizar la central Pyronix"
+      },
+      "description": {
+        "en": "Read the panel now and update every device.",
+        "fr": "Lit la centrale maintenant et met à jour tous les appareils.",
+        "de": "Liest die Zentrale jetzt aus und aktualisiert alle Geräte.",
+        "es": "Lee la central ahora y actualiza todos los dispositivos."
+      },
+      "timeout_seconds": 90,
+      "outputs": [
+        {
+          "key": "armed_areas",
+          "type": "number",
+          "label": {
+            "en": "Armed areas",
+            "fr": "Secteurs armés",
+            "de": "Scharfe Bereiche",
+            "es": "Zonas armadas"
+          }
+        },
+        {
+          "key": "open_inputs",
+          "type": "number",
+          "label": {
+            "en": "Open inputs",
+            "fr": "Entrées ouvertes",
+            "de": "Offene Eingänge",
+            "es": "Entradas abiertas"
+          }
+        },
+        {
+          "key": "faults",
+          "type": "number",
+          "label": { "en": "Faults", "fr": "Défauts", "de": "Störungen", "es": "Fallos" }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "alarm_overview",
+      "label": {
+        "en": "Pyronix alarm",
+        "fr": "Alarme Pyronix",
+        "de": "Pyronix-Alarm",
+        "es": "Alarma Pyronix"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "State of every area, open inputs, faults and cloud connection.",
+        "fr": "État de chaque secteur, entrées ouvertes, défauts et connexion au cloud.",
+        "de": "Status jedes Bereichs, offene Eingänge, Störungen und Cloud-Verbindung.",
+        "es": "Estado de cada zona, entradas abiertas, fallos y conexión a la nube."
+      },
+      "icon": "shield",
+      "action_timeout_seconds": 90
     }
   ]
 }
