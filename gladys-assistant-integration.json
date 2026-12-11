@@ -8,8 +8,8 @@
     "de": "Pyronix-Alarmzentrale über Pyronix Cloud scharf-/unscharfschalten und überwachen.",
     "es": "Arme, desarme y supervise su central de alarma Pyronix a través de Pyronix Cloud."
   },
-  "version": "1.0.0",
-  "docker_image": "ghcr.io/prohand/gladys-pyronix:1.0.0",
+  "version": "1.1.0",
+  "docker_image": "ghcr.io/prohand/gladys-pyronix:1.1.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/prohand/gladys-pyronix/main/cover.png",
   "categories": ["security"],
@@ -146,7 +146,12 @@
         },
         {
           "value": "persistent",
-          "label": { "en": "Persistent", "fr": "Permanente", "de": "Dauerhaft", "es": "Permanente" }
+          "label": {
+            "en": "Persistent",
+            "fr": "Permanente",
+            "de": "Dauerhaft",
+            "es": "Permanente"
+          }
         }
       ]
     },
@@ -221,7 +226,12 @@
           "key": "area",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Area", "fr": "Secteur", "de": "Bereich", "es": "Zona" }
+          "label": {
+            "en": "Area",
+            "fr": "Secteur",
+            "de": "Bereich",
+            "es": "Zona"
+          }
         }
       ],
       "variables": [
@@ -266,7 +276,12 @@
           "key": "area",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Area", "fr": "Secteur", "de": "Bereich", "es": "Zona" }
+          "label": {
+            "en": "Area",
+            "fr": "Secteur",
+            "de": "Bereich",
+            "es": "Zona"
+          }
         },
         {
           "key": "status",
@@ -280,19 +295,39 @@
           "options": [
             {
               "value": "unset",
-              "label": { "en": "Disarmed", "fr": "Désarmé", "de": "Unscharf", "es": "Desarmado" }
+              "label": {
+                "en": "Disarmed",
+                "fr": "Désarmé",
+                "de": "Unscharf",
+                "es": "Desarmado"
+              }
             },
             {
               "value": "set",
-              "label": { "en": "Armed", "fr": "Armé", "de": "Scharf", "es": "Armado" }
+              "label": {
+                "en": "Armed",
+                "fr": "Armé",
+                "de": "Scharf",
+                "es": "Armado"
+              }
             },
             {
               "value": "setting",
-              "label": { "en": "Arming", "fr": "Armement", "de": "Wird scharf", "es": "Armando" }
+              "label": {
+                "en": "Arming",
+                "fr": "Armement",
+                "de": "Wird scharf",
+                "es": "Armando"
+              }
             },
             {
               "value": "alarmed",
-              "label": { "en": "Alarm", "fr": "Alarme", "de": "Alarm", "es": "Alarma" }
+              "label": {
+                "en": "Alarm",
+                "fr": "Alarme",
+                "de": "Alarm",
+                "es": "Alarma"
+              }
             },
             {
               "value": "not_ready",
@@ -385,7 +420,12 @@
         {
           "key": "fault",
           "type": "string",
-          "label": { "en": "Fault", "fr": "Défaut", "de": "Störung", "es": "Fallo" }
+          "label": {
+            "en": "Fault",
+            "fr": "Défaut",
+            "de": "Störung",
+            "es": "Fallo"
+          }
         },
         {
           "key": "fault_count",
@@ -417,7 +457,12 @@
         {
           "key": "reason",
           "type": "multi_select",
-          "label": { "en": "Reason", "fr": "Raison", "de": "Grund", "es": "Motivo" },
+          "label": {
+            "en": "Reason",
+            "fr": "Raison",
+            "de": "Grund",
+            "es": "Motivo"
+          },
           "options": [
             {
               "value": "panel_offline",
@@ -489,7 +534,12 @@
         {
           "key": "reason",
           "type": "string",
-          "label": { "en": "Reason", "fr": "Raison", "de": "Grund", "es": "Motivo" }
+          "label": {
+            "en": "Reason",
+            "fr": "Raison",
+            "de": "Grund",
+            "es": "Motivo"
+          }
         }
       ]
     }
@@ -515,7 +565,12 @@
           "key": "area",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Area", "fr": "Secteur", "de": "Bereich", "es": "Zona" },
+          "label": {
+            "en": "Area",
+            "fr": "Secteur",
+            "de": "Bereich",
+            "es": "Zona"
+          },
           "required": true
         },
         {
@@ -534,7 +589,12 @@
         {
           "key": "armed",
           "type": "boolean",
-          "label": { "en": "Armed", "fr": "Armé", "de": "Scharf", "es": "Armado" }
+          "label": {
+            "en": "Armed",
+            "fr": "Armé",
+            "de": "Scharf",
+            "es": "Armado"
+          }
         },
         {
           "key": "status",
@@ -578,7 +638,12 @@
           "key": "area",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Area", "fr": "Secteur", "de": "Bereich", "es": "Zona" },
+          "label": {
+            "en": "Area",
+            "fr": "Secteur",
+            "de": "Bereich",
+            "es": "Zona"
+          },
           "required": true
         }
       ],
@@ -586,7 +651,12 @@
         {
           "key": "disarmed",
           "type": "boolean",
-          "label": { "en": "Disarmed", "fr": "Désarmé", "de": "Unscharf", "es": "Desarmado" }
+          "label": {
+            "en": "Disarmed",
+            "fr": "Désarmé",
+            "de": "Unscharf",
+            "es": "Desarmado"
+          }
         },
         {
           "key": "status",
@@ -649,7 +719,12 @@
         {
           "key": "faults",
           "type": "number",
-          "label": { "en": "Faults", "fr": "Défauts", "de": "Störungen", "es": "Fallos" }
+          "label": {
+            "en": "Faults",
+            "fr": "Défauts",
+            "de": "Störungen",
+            "es": "Fallos"
+          }
         }
       ]
     }

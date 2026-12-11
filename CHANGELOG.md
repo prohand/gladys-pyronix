@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-11
+
 ### Added
 
 - First version of the Pyronix integration: Pyronix alarm panels (Euro 46, Enforcer) reached through Pyronix Cloud, with the protocol of the HomeControl 2.0 app (cloud relay, ECDH P-256 and AES-128-CFB session) implemented without any extra dependency.
@@ -30,4 +32,5 @@ the notes of the version's GitHub Release.
 
 - The example devices, the Open-Meteo weather driver, the demo scene trigger, scene action and widget of the template.
 
-[Unreleased]: https://github.com/prohand/gladys-pyronix/commits/main
+[Unreleased]: https://github.com/prohand/gladys-pyronix/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/prohand/gladys-pyronix/releases/tag/v1.1.0
