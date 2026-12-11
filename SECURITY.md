@@ -1,16 +1,17 @@
 # Security policy
 
+## Supported versions
+
+Only the latest release of the Pyronix integration receives security fixes. Update
+the integration from Gladys before reporting a problem.
+
 ## Reporting a vulnerability
 
 Please do **not** report a security problem in a public issue, pull request or
 forum post.
 
-Report it privately through GitHub instead: open the **Security** tab of this
-repository, then **Report a vulnerability**.
-
-No such button? Private reporting is not enabled yet: open an issue that only
-asks the maintainers for a private contact, without any detail of the problem,
-and send the report there.
+Report it privately through GitHub: open the [Security tab](https://github.com/prohand/gladys-pyronix/security)
+of this repository, then **Report a vulnerability**.
 
 Include, when you can:
 
@@ -18,18 +19,13 @@ Include, when you can:
 - what an attacker can do, and the steps to reproduce it;
 - the log lines that help (remove tokens, passwords and addresses first).
 
-The fix ships as a new version of the integration, and the advisory is
-published once users can update.
-
-## Supported versions
-
-Only the latest release receives security fixes: update the integration from
-Gladys before reporting a problem.
+The fix ships as a new version of the integration, and the advisory is published
+once users can update.
 
 ## Scope
 
 In scope: the code of this repository and the Docker image it publishes.
 
-Out of scope: Gladys Assistant itself (see its
-[security policy](https://github.com/GladysAssistant/Gladys/security/policy)),
-and the third-party services and devices the integration talks to.
+Out of scope: Gladys Assistant itself (report to
+[GladysAssistant/Gladys](https://github.com/GladysAssistant/Gladys/security)) and
+the third-party services and APIs this integration talks to.

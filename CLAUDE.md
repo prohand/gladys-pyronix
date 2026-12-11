@@ -82,3 +82,63 @@ test/                             node --test, against the SDK's fake Gladys (in
   manifest texts, and `docs/en.md` / `docs/fr.md`, kept in sync.
 - **Style.** Prettier formats, ESLint catches mistakes. Comments explain why,
   in English. Tests never touch the network.
+
+## Objectif
+
+Cette intégration s'appelle **Pyronix**. Intégration Pyronix pour Gladys Assistant.
+
+Cahier des charges écrit au lancement du projet :
+
+```text
+Reproduire dans Gladys l'intégration Home Assistant « Pyronix ».
+Ce qu'elle fait : Centrales Pyronix
+Accès : Cloud.
+
+Commencer par les fonctions principales, en local quand c’est possible, avec des tests.
+Rédiger aussi de vraies descriptions fr, de et es dans le manifeste (10 à 100 caractères) : celles du lancement sont génériques.
+```
+
+SDK des intégrations externes Gladys (obligatoire) :
+
+- Tout passe par le SDK officiel [`@gladysassistant/integration-sdk`](https://github.com/GladysAssistant/integration-sdk-js) (version du modèle : `^0.16.1`) : ne jamais appeler l'API REST ou la WebSocket de Gladys à la main.
+- Avant de coder, passer le SDK à sa dernière version (`npm install @gladysassistant/integration-sdk@latest`), relancer `npm test` et noter la montée de version dans `CHANGELOG.md`.
+- La référence est le README du SDK (`node_modules/@gladysassistant/integration-sdk/README.md`) et ses types (`index.d.ts`) : les lire avant d'utiliser une fonction, et ne rien utiliser qui n'y figure pas.
+- Catégories, types, unités et fréquences des appareils : uniquement les constantes du SDK (`DEVICE_FEATURE_CATEGORIES`, `DEVICE_FEATURE_TYPES`, `DEVICE_FEATURE_UNITS`, `DEVICE_POLL_FREQUENCIES`), jamais de chaînes recopiées à la main.
+- Identifiants externes : `gladys.externalIds(type, platformId)`.
+- Tests : le faux Gladys du SDK (`createFakeGladys()` de `@gladysassistant/integration-sdk/testing`), sans réseau.
+- Retirer le code d'exemple du modèle qui ne sert pas à cette intégration (appareils de démonstration, `src/weather.js`), avec ses entrées du manifeste, ses tests et sa documentation.
+
+Déclencheurs, actions de scène et widgets (obligatoire) :
+
+- Sauf pour une intégration de type `calendar` ou `ai` (champ `type` du manifeste) : Gladys n'a ni déclencheurs, ni actions de scène, ni widgets pour ces types. Ne pas en écrire, retirer les exemples du modèle (entrées du manifeste, code, tests, documentation) et ignorer le reste de cette section.
+- Pour les autres types que `device` (`communication`, `weather`, `provider`, `tts`…) : ces entrées sont facultatives. En écrire seulement si elles sont vraiment utiles (un `provider` doit en déclarer au moins une) ; sinon retirer les exemples du modèle (entrées du manifeste, code, tests, documentation).
+- Le modèle n'en a que des exemples (`motion_detected`, `identify_device`, `demo_status`) : les **remplacer** par ceux de cette intégration, jamais les supprimer sans rien mettre à la place.
+- `scene_triggers` : au moins un déclencheur pour chaque événement utile du service ou des appareils (alerte, changement d'état, nouvelle donnée, appareil hors ligne…), avec des `fields` pour filtrer et des `variables` pour la scène.
+- `scene_actions` : une action pour chaque commande utile du service (rafraîchir, envoyer, activer…), avec ses `fields` et `outputs`.
+- `widgets` : au moins un widget de tableau de bord qui montre l'essentiel de l'intégration (état, dernières valeurs, raccourcis).
+- Coder chaque entrée avec les fonctions du SDK prévues pour ça (voir son README) : un déclencheur doit vraiment être émis, une action vraiment exécutée, un widget vraiment rempli.
+- Les tester avec le faux Gladys du SDK, et les décrire dans les 4 fichiers `docs/*.md` (section « Scènes et tableaux de bord »).
+- Seule exception : le service n'a vraiment aucun événement, aucune commande ou rien à afficher. L'expliquer alors dans ton compte rendu final.
+
+Manifeste : transports, pays et langues (obligatoire) :
+
+- `transports` : `["local"]`, `["cloud"]` ou les deux, selon ce que l'intégration utilise vraiment (local = réseau de la maison, cloud = service en ligne). Ne jamais garder la valeur du modèle sans vérifier. Avec les deux, Gladys affiche le choix « préférer la connexion locale » (clé `GLADYS_PREFER_LOCAL`) : le code doit le lire.
+- `countries` : codes pays ISO à 2 lettres (`["FR", "BE"]`) quand le service ne marche que dans certains pays (fournisseur d'énergie, opérateur, service national…). Sinon pas de champ (= monde entier) et le dire dans ton compte rendu final. Avec `countries`, `gladys_version` doit valoir au moins `>=5.3.0`.
+- Langues : chaque texte multilingue du manifeste (`description`, `label`, `placeholder`, options, sections, déclencheurs, actions, widgets…) en `en`, `fr`, `de` et `es`. Pareil pour les textes montrés par le code (contenu des widgets, messages), quand le SDK le permet.
+- `SECURITY.md` : le garder juste pour cette intégration (nom, lien vers l'onglet Security du dépôt).
+
+Image de couverture (obligatoire, ne pas garder celle du modèle) :
+
+- Dessiner `docs/cover.svg` pour cette intégration : 800×534 (`viewBox="0 0 800 534"`), le nom de l'intégration en grand, un pictogramme simple qui évoque ce qu'elle fait, des couleurs proches de celles du produit. Ne pas copier de logo ou d'image d'un site : tout est dessiné dans le SVG.
+- La convertir : `npm install --no-save @resvg/resvg-js`, puis `node .github/scripts/cover.mjs`, qui écrit `cover.png` et vérifie la taille (800×534) et le poids (150 Ko au plus).
+- Commiter `docs/cover.svg` et `cover.png`.
+
+Règles pour ce projet :
+
+- Garder la structure du template : `index.js`, `src/`, `test/`.
+- Mettre à jour `gladys-assistant-integration.json` en même temps que le code : `test/manifest.test.js` vérifie que les deux restent cohérents.
+- Ne pas modifier `version` ni `docker_image` : le workflow Release s'en charge.
+- Tenir à jour `docs/fr.md`, `docs/en.md`, `docs/de.md` et `docs/es.md` (300 caractères minimum chacune) et la section `## [Unreleased]` de `CHANGELOG.md`.
+- Avant chaque push : `npm run format`, `npm run lint` et `npm test`.
+- Travailler sur une branche et la pousser ; ne jamais pousser sur la branche principale.
+- Ne pas ouvrir de pull request : External Integration Studio l'ouvre (ouverte par le workflow, sa CI attendrait l'approbation d'un mainteneur).
